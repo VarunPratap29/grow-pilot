@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowPilot AI — Your AI Growth Agency for Creators</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* ========================================
+           CSS VARIABLES
+           ======================================== */
+        :root {
+            --bg-deep: #0a0a0b;
+            --bg-surface: #111113;
+            --bg-card: #18181b;
+            --border: #27272a;
+            --fg: #fafafa;
+            --fg-muted: #a1a1aa;
+            --accent: #f97316;
+            --accent-glow: rgba(249, 115, 22, 0.25);
+            --accent-soft: rgba(249, 115, 22, 0.08);
+            --success: #22c55e;
+        }
+
+        /* ========================================
+           BASE STYLES
+           ======================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-deep);
+            color: var(--fg);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* ========================================
+           SCROLLBAR
+           ======================================== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        /* ========================================
+           BACKGROUND EFFECTS
+           ======================================== */
+        .noise-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 70% 50% at 50% 0%, black 30%, transparent 80%);
+        }
+
+        .hero-glow {
+            position: absolute;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 600px;
+            background: radial-gradient(ellipse, var(--accent-glow) 0%, transparent 70%);
+            filter: blur(60px);
+            pointer-events: none;
+        }
+
+        .hero-glow-2 {
+            position: absolute;
+            top: -100px;
+            right: -200px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(ellipse, rgba(249,115,22,0.1) 0%, transparent 70%);
+            filter: blur(80px);
+            pointer-events: none;
+        }
+
+        /* ========================================
+           FLOATING ORBS
+           ======================================== */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(1px);
+            animation: orbFloat 8s ease-in-out infinite;
+        }
+
+        .orb-1 { width: 4px; height: 4px; background: var(--accent); top: 20%; left: 15%; animation-delay: 0s; }
+        .orb-2 { width: 3px; height: 3px; background: #fb923c; top: 40%; right: 20%; animation-delay: -2s; }
+        .orb-3 { width: 5px; height: 5px; background: var(--accent); top: 60%; left: 70%; animation-delay: -4s; }
+        .orb-4 { width: 3px; height: 3px; background: #fdba74; top: 30%; right: 40%; animation-delay: -6s; }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.6; }
+            50% { transform: translateY(-20px) scale(1.3); opacity: 1; }
+        }
+
+        /* ========================================
+           NAVIGATION
+           ======================================== */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 16px 0;
+            background: rgba(10,10,11,0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s;
+        }
+        nav.scrolled { border-bottom-color: var(--border); }
+
+        /* ========================================
+           BADGE
+           ======================================== */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 13px;
+            color: var(--fg-muted);
+            background: var(--bg-surface);
+            transition: all 0.3s;
+        }
+        .badge:hover { border-color: var(--accent); color: var(--accent); }
+        .badge .dot {
+            width: 6px; height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
+            50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+        }
+
+        /* ========================================
+           AGENT CARDS
+           ======================================== */
+        .agent-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .agent-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .agent-card:hover {
+            border-color: rgba(249,115,22,0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px var(--accent-glow);
+        }
+        .agent-card:hover::before { opacity: 1; }
+
+        .agent-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* ========================================
+           FLOW STEPS (HOW IT WORKS)
+           ======================================== */
+        .flow-step { position: relative; padding-left: 48px; }
+        .flow-step .step-num {
+            position: absolute;
+            left: 0; top: 0;
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .flow-step .connector {
+            position: absolute;
+            left: 15px;
+            top: 36px;
+            width: 1px;
+            height: calc(100% - 16px);
+            background: linear-gradient(to bottom, var(--accent), transparent);
+        }
+
+        /* ========================================
+           FORM INPUTS
+           ======================================== */
+        .niche-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: var(--bg-deep);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--fg);
+            font-size: 15px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: all 0.3s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        .niche-input::placeholder { color: #52525b; }
+        .niche-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        select.niche-input {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23a1a1aa' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+        select.niche-input option {
+            background: var(--bg-card);
+            color: var(--fg);
+        }
+
+        /* ========================================
+           BUTTONS
+           ======================================== */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 32px;
+            background: var(--accent);
+            color: #000;
+            font-weight: 600;
+            font-size: 15px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow); }
+        .btn-primary:hover::after { opacity: 1; }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: transparent;
+            color: var(--fg);
+            font-weight: 500;
+            font-size: 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s;
+        }
+        .btn-outline:hover { border-color: var(--fg-muted); background: rgba(255,255,255,0.03); }
+
+        /* ========================================
+           SUGGESTION CHIPS
+           ======================================== */
+        .suggestion-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 13px;
+            color: var(--fg-muted);
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .suggestion-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+        /* ========================================
+           LOADING ANIMATION
+           ======================================== */
+        .loader {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            padding: 48px 0;
+        }
+        .loader.active { display: flex; }
+
+        .loader-ring {
+            width: 56px; height: 56px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loader-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .loader-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--fg-muted);
+            opacity: 0.3;
+            transition: all 0.5s;
+        }
+        .loader-step.active { opacity: 1; color: var(--fg); }
+        .loader-step.done { opacity: 0.6; color: var(--success); }
+        .loader-step i { width: 20px; text-align: center; font-size: 12px; }
+
+        /* ========================================
+           RESULTS CONTAINER
+           ======================================== */
+        .results-container { display: none; }
+        .results-container.active { display: block; }
+
+        .result-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 16px;
+            animation: fadeSlideUp 0.5s ease-out both;
+        }
+        .result-section:nth-child(2) { animation-delay: 0.05s; }
+        .result-section:nth-child(3) { animation-delay: 0.1s; }
+        .result-section:nth-child(4) { animation-delay: 0.15s; }
+        .result-section:nth-child(5) { animation-delay: 0.2s; }
+        .result-section:nth-child(6) { animation-delay: 0.25s; }
+        .result-section:nth-child(7) { animation-delay: 0.3s; }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .result-section h3 .count {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 12px;
+            padding: 2px 10px;
+            border-radius: 100px;
+            font-weight: 500;
+        }
+
+        /* ========================================
+           RESULT ITEMS
+           ======================================== */
+        .idea-item {
+            padding: 14px 16px;
+            border-left: 2px solid var(--border);
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--fg-muted);
+            line-height: 1.6;
+            transition: all 0.3s;
+            border-radius: 0 8px 8px 0;
+        }
+        .idea-item:hover {
+            border-left-color: var(--accent);
+            color: var(--fg);
+            background: var(--accent-soft);
+        }
+        .idea-item .format-badge {
+            display: inline-block;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 100px;
+            font-weight: 600;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        .idea-item .why-viral {
+            font-size: 12px;
+            color: var(--fg-muted);
+            margin-top: 8px;
+            line-height: 1.5;
+            padding-left: 0;
+        }
+
+        .hook-item {
+            padding: 14px 16px;
+            background: var(--bg-deep);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--fg);
+            font-weight: 500;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: all 0.3s;
+        }
+        .hook-item:hover { background: var(--accent-soft); }
+        .hook-item .hook-num {
+            color: var(--accent);
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            min-width: 24px;
+        }
+
+        .angle-card {
+            padding: 20px;
+            background: linear-gradient(135deg, var(--accent-soft), transparent);
+            border: 1px solid rgba(249,115,22,0.15);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        .angle-card:hover { border-color: var(--accent); transform: translateX(4px); }
+        .angle-card .angle-text { font-size: 15px; color: var(--fg); line-height: 1.6; }
+
+        .hashtag-group {
+            margin-bottom: 14px;
+        }
+        .hashtag-group-label {
+            font-size: 12px;
+            color: var(--fg-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .hashtag-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .hashtag-tag {
+            background: var(--bg-deep);
+            color: var(--accent);
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        .hashtag-tag:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+        .hashtag-tag.copied {
+            color: var(--success);
+            border-color: var(--success);
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .schedule-box {
+            background: var(--bg-deep);
+            padding: 18px;
+            border-radius: 10px;
+        }
+        .schedule-box-label {
+            font-size: 11px;
+            color: var(--fg-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .schedule-box-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--fg);
+        }
+        .schedule-note {
+            font-size: 12px;
+            color: var(--fg-muted);
+            margin-top: 12px;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        /* ========================================
+           TOAST NOTIFICATIONS
+           ======================================== */
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            padding: 16px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+            color: var(--fg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 10000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.error { border-color: #ef4444; }
+        .toast.error i { color: #ef4444; }
+        .toast.success { border-color: var(--success); }
+        .toast.success i { color: var(--success); }
+
+        /* ========================================
+           STAT COUNTERS
+           ======================================== */
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 40px;
+            font-weight: 700;
+            color: var(--fg);
+            line-height: 1;
+        }
+
+        /* ========================================
+           MARQUEE
+           ======================================== */
+        .marquee-track {
+            display: flex;
+            animation: marquee 30s linear infinite;
+            width: max-content;
+        }
+        @keyframes marquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+        .marquee-item {
+            padding: 0 32px;
+            font-size: 14px;
+            color: #3f3f46;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .marquee-item .sep { width: 4px; height: 4px; background: #27272a; border-radius: 50%; }
+
+        /* ========================================
+           SCROLL REVEAL
+           ======================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ========================================
+           RESPONSIVE
+           ======================================== */
+        @media (max-width: 768px) {
+            .stat-value { font-size: 28px; }
+            .hero-title { font-size: 36px !important; }
+            .agent-cards-grid { grid-template-columns: 1fr !important; }
+            .form-grid { grid-template-columns: 1fr !important; }
+            .schedule-grid { grid-template-columns: 1fr !important; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================
+         NOISE OVERLAY
+         ======================================== -->
+    <div class="noise-overlay"></div>
+
+    <!-- ========================================
+         NAVIGATION
+         ======================================== -->
+    <nav id="mainNav">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between;">
+            <a href="#" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
+                <div style="width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-rocket" style="color: #000; font-size: 14px;"></i>
+                </div>
+                <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; color: var(--fg);">GrowPilot</span>
+            </a>
+            <div style="display: flex; align-items: center; gap: 32px;">
+                <a href="#agents" style="text-decoration: none; color: var(--fg-muted); font-size: 14px; transition: color 0.3s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">Agents</a>
+                <a href="#demo" style="text-decoration: none; color: var(--fg-muted); font-size: 14px; transition: color 0.3s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">Try Agent</a>
+                <a href="#how" style="text-decoration: none; color: var(--fg-muted); font-size: 14px; transition: color 0.3s;" onmouseover="this.style.color='var(--fg)'" onmouseout="this.style.color='var(--fg-muted)'">How It Works</a>
+                <button class="btn-primary" style="padding: 10px 22px; font-size: 13px;" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">
+                    Get Started
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========================================
+         HERO SECTION
+         ======================================== -->
+    <header style="position: relative; padding: 160px 24px 80px; text-align: center; overflow: hidden;">
+        <div class="hero-glow"></div>
+        <div class="hero-glow-2"></div>
+        <div class="grid-bg"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+
+        <div style="position: relative; z-index: 1; max-width: 800px; margin: 0 auto;">
+            <div class="badge" style="margin-bottom: 32px;">
+                <span class="dot"></span>
+                Trend Research Agent is Live
+            </div>
+
+            <h1 class="hero-title" style="font-size: 64px; font-weight: 700; line-height: 1.05; margin-bottom: 24px; letter-spacing: -2px;">
+                AI Agents That<br>
+                <span style="background: linear-gradient(135deg, var(--accent), #fb923c, #fdba74); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Grow Creators</span> Faster
+            </h1>
+
+            <p style="font-size: 18px; color: var(--fg-muted); line-height: 1.7; max-width: 560px; margin: 0 auto 40px;">
+                Your AI-powered growth team. We research trends, decode algorithms, and deliver content strategies that actually work on Instagram, Facebook, and beyond.
+            </p>
+
+            <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn-primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">
+                    <i class="fas fa-bolt"></i>
+                    Try Trend Agent Free
+                </button>
+                <button class="btn-outline" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">
+                    <i class="fas fa-play"></i>
+                    See How It Works
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================
+         MARQUEE
+         ======================================== -->
+    <div style="border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 16px 0; overflow: hidden;">
+        <div class="marquee-track">
+            <span class="marquee-item">Instagram Growth</span><span class="sep"></span>
+            <span class="marquee-item">Trend Research</span><span class="sep"></span>
+            <span class="marquee-item">Content Strategy</span><span class="sep"></span>
+            <span class="marquee-item">Viral Hooks</span><span class="sep"></span>
+            <span class="marquee-item">Algorithm Hacks</span><span class="sep"></span>
+            <span class="marquee-item">Facebook Monetization</span><span class="sep"></span>
+            <span class="marquee-item">Posting Schedule</span><span class="sep"></span>
+            <span class="marquee-item">Niche Analysis</span><span class="sep"></span>
+            <span class="marquee-item">Content Calendar</span><span class="sep"></span>
+            <span class="marquee-item">Instagram Growth</span><span class="sep"></span>
+            <span class="marquee-item">Trend Research</span><span class="sep"></span>
+            <span class="marquee-item">Content Strategy</span><span class="sep"></span>
+            <span class="marquee-item">Viral Hooks</span><span class="sep"></span>
+            <span class="marquee-item">Algorithm Hacks</span><span class="sep"></span>
+            <span class="marquee-item">Facebook Monetization</span><span class="sep"></span>
+            <span class="marquee-item">Posting Schedule</span><span class="sep"></span>
+            <span class="marquee-item">Niche Analysis</span><span class="sep"></span>
+            <span class="marquee-item">Content Calendar</span><span class="sep"></span>
+        </div>
+    </div>
+
+    <!-- ========================================
+         STATS SECTION
+         ======================================== -->
+    <section style="padding: 80px 24px;">
+        <div style="max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; text-align: center;" class="reveal">
+            <div>
+                <div class="stat-value" data-count="147">0</div>
+                <div style="color: var(--fg-muted); font-size: 14px; margin-top: 8px;">Creators Served</div>
+            </div>
+            <div>
+                <div class="stat-value" data-count="2840">0</div>
+                <div style="color: var(--fg-muted); font-size: 14px; margin-top: 8px;">Content Ideas Generated</div>
+            </div>
+            <div>
+                <div class="stat-value" data-suffix="x" data-count="3.2">0</div>
+                <div style="color: var(--fg-muted); font-size: 14px; margin-top: 8px;">Avg. Growth Multiplier</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         AGENTS SECTION
+         ======================================== -->
+    <section id="agents" style="padding: 80px 24px;">
+        <div style="max-width: 1000px; margin: 0 auto;">
+            <div class="reveal" style="text-align: center; margin-bottom: 56px;">
+                <p style="font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); font-weight: 600; margin-bottom: 12px;">AI Agents</p>
+                <h2 style="font-size: 40px; font-weight: 700; letter-spacing: -1px;">Your 24/7 Growth Team</h2>
+                <p style="color: var(--fg-muted); margin-top: 12px; max-width: 500px; margin-left: auto; margin-right: auto;">Each agent specializes in one pillar of creator growth. They work together or independently.</p>
+            </div>
+
+            <div class="agent-cards-grid reveal" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                <!-- Agent 1: Trend Research (LIVE) -->
+                <div class="agent-card" style="border-color: rgba(249,115,22,0.3);">
+                    <div class="agent-icon" style="background: var(--accent-soft);">
+                        <i class="fas fa-fire" style="color: var(--accent);"></i>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                        <h3 style="font-size: 18px; font-weight: 600;">Trend Research</h3>
+                        <span style="background: var(--success); color: #000; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 100px; text-transform: uppercase; letter-spacing: 0.5px;">Live</span>
+                    </div>
+                    <p style="color: var(--fg-muted); font-size: 14px; line-height: 1.7;">Country-specific trend analysis, viral hooks, hashtag strategy, posting schedule, and audio suggestions.</p>
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px;">
+                        <span style="font-size: 11px; color: var(--fg-muted); background: var(--bg-deep); padding: 4px 10px; border-radius: 6px;">OpenAI</span>
+                        <span style="font-size: 11px; color: var(--fg-muted); background: var(--bg-deep); padding: 4px 10px; border-radius: 6px;">n8n</span>
+                        <span style="font-size: 11px; color: var(--fg-muted); background: var(--bg-deep); padding: 4px 10px; border-radius: 6px;">Google Sheets</span>
+                    </div>
+                </div>
+
+                <!-- Agent 2: Posting Scheduler (Coming Soon) -->
+                <div class="agent-card" style="opacity: 0.6;">
+                    <div class="agent-icon" style="background: rgba(255,255,255,0.03);">
+                        <i class="fas fa-clock" style="color: var(--fg-muted);"></i>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                        <h3 style="font-size: 18px; font-weight: 600;">Posting Scheduler</h3>
+                    </div>
+                    <p style="color: var(--fg-muted); font-size: 14px; line-height: 1.7;">Auto-generate 7-day content calendar with exact posting times.</p>
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);">
+                        <span style="font-size: 12px; color: #52525b;">Coming Soon</span>
+                    </div>
+                </div>
+
+                <!-- Agent 3: Growth Analyst (Coming Soon) -->
+                <div class="agent-card" style="opacity: 0.6;">
+                    <div class="agent-icon" style="background: rgba(255,255,255,0.03);">
+                        <i class="fas fa-chart-line" style="color: var(--fg-muted);"></i>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                        <h3 style="font-size: 18px; font-weight: 600;">Growth Analyst</h3>
+                    </div>
+                    <p style="color: var(--fg-muted); font-size: 14px; line-height: 1.7;">Profile audit, competitor analysis, and step-by-step growth roadmap.</p>
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);">
+                        <span style="font-size: 12px; color: #52525b;">Coming Soon</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         HOW IT WORKS SECTION
+         ======================================== -->
+    <section id="how" style="padding: 80px 24px; background: var(--bg-surface);">
+        <div style="max-width: 700px; margin: 0 auto;">
+            <div class="reveal" style="text-align: center; margin-bottom: 56px;">
+                <p style="font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); font-weight: 600; margin-bottom: 12px;">Workflow</p>
+                <h2 style="font-size: 40px; font-weight: 700; letter-spacing: -1px;">How the Trend Agent Works</h2>
+            </div>
+
+            <div class="reveal" style="display: flex; flex-direction: column; gap: 36px;">
+                <div class="flow-step">
+                    <div class="step-num">1</div>
+                    <div class="connector"></div>
+                    <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">Enter Your Niche & Location</h4>
+                    <p style="color: var(--fg-muted); font-size: 14px; line-height: 1.6;">Tell us what you create content about and where your audience is based.</p>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num">2</div>
+                    <div class="connector"></div>
+                    <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">AI Analyzes Local Trends</h4>
+                    <p style="color: var(--fg-muted); font-size: 14px; line-height: 1.6;">The agent researches trends specific to your country and audience level.</p>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num">3</div>
+                    <div class="connector"></div>
+                    <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">Generates Viral Content Strategy</h4>
+                    <p style="color: var(--fg-muted); font-size: 14px; line-height: 1.6;">20 ideas, hooks, angles, hashtags, audio suggestions, and posting schedule.</p>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num">4</div>
+                    <div class="connector"></div>
+                    <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">Saved to Google Sheets</h4>
+                    <p style="color: var(--fg-muted); font-size: 14px; line-height: 1.6;">Your full report is automatically saved for easy access anytime.</p>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num">5</div>
+                    <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">Emailed to You</h4>
+                    <p style="color: var(--fg-muted); font-size: 14px; line-height: 1.6;">Receive a clean, formatted email with the complete trend research report.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         DEMO / TRY AGENT SECTION
+         ======================================== -->
+    <section id="demo" style="padding: 100px 24px; position: relative; overflow: hidden;">
+        <div class="hero-glow" style="top: -100px;"></div>
+        <div style="max-width: 700px; margin: 0 auto; position: relative; z-index: 1;">
+            <div class="reveal" style="text-align: center; margin-bottom: 48px;">
+                <p style="font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); font-weight: 600; margin-bottom: 12px;">Live Demo</p>
+                <h2 style="font-size: 40px; font-weight: 700; letter-spacing: -1px;">Try the Trend Research Agent</h2>
+                <p style="color: var(--fg-muted); margin-top: 12px;">Enter your niche and watch the agent generate a full viral strategy.</p>
+            </div>
+
+            <div class="reveal" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 36px;">
+
+                <!-- ========================================
+                     INPUT FORM
+                     ======================================== -->
+                <div id="inputForm">
+                    <label style="font-size: 13px; color: var(--fg-muted); font-weight: 500; display: block; margin-bottom: 10px;">Your Content Niche</label>
+                    <input
+                        type="text"
+                        id="nicheInput"
+                        class="niche-input"
+                        placeholder="e.g. personal finance for millennials"
+                        maxlength="100"
+                        aria-label="Enter your content niche"
+                    >
+
+                    <!-- Country & Level Dropdowns -->
+                    <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; margin-bottom: 20px;">
+                        <div>
+                            <label style="font-size: 13px; color: var(--fg-muted); font-weight: 500; display: block; margin-bottom: 8px;">Your Country</label>
+                            <select id="countryInput" class="niche-input" aria-label="Select your country">
+                                <option value="">Select country</option>
+                                <option value="India">India</option>
+                                <option value="United States">United States</option>
+                                <option value="United Kingdom">United Kingdom</option>
+                                <option value="Canada">Canada</option>
+                                <option value="Australia">Australia</option>
+                                <option value="UAE">UAE</option>
+                                <option value="Germany">Germany</option>
+                                <option value="Brazil">Brazil</option>
+                                <option value="Nigeria">Nigeria</option>
+                                <option value="Pakistan">Pakistan</option>
+                                <option value="Bangladesh">Bangladesh</option>
+                                <option value="Philippines">Philippines</option>
+                                <option value="Indonesia">Indonesia</option>
+                                <option value="Mexico">Mexico</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size: 13px; color: var(--fg-muted); font-weight: 500; display: block; margin-bottom: 8px;">Your Follower Range</label>
+                            <select id="levelInput" class="niche-input" aria-label="Select your follower level">
+                                <option value="">Select level</option>
+                                <option value="0-1000 followers (just starting)">Just Starting (0-1K)</option>
+                                <option value="1000-10000 followers (growing)">Growing (1K-10K)</option>
+                                <option value="10000-100000 followers (established)">Established (10K-100K)</option>
+                                <option value="100000+ followers (influencer)">Influencer (100K+)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Suggestion Chips -->
+                    <div style="margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 8px;">
+                        <span class="suggestion-chip" onclick="setNiche('fitness & gym workouts')">fitness & gym</span>
+                        <span class="suggestion-chip" onclick="setNiche('personal finance for beginners')">personal finance</span>
+                        <span class="suggestion-chip" onclick="setNiche('tech gadgets reviews')">tech reviews</span>
+                        <span class="suggestion-chip" onclick="setNiche('healthy meal prep cooking')">cooking</span>
+                        <span class="suggestion-chip" onclick="setNiche('streetwear fashion')">fashion</span>
+                        <span class="suggestion-chip" onclick="setNiche('travel on a budget')">travel</span>
+                    </div>
+
+                    <button class="btn-primary" style="width: 100%;" id="generateBtn" onclick="generateReport()">
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                        Generate Viral Strategy
+                    </button>
+                </div>
+
+                <!-- ========================================
+                     LOADING STATE
+                     ======================================== -->
+                <div class="loader" id="loader">
+                    <div class="loader-ring"></div>
+                    <div class="loader-steps">
+                        <div class="loader-step" id="step1"><i class="fas fa-circle"></i><span>Receiving niche input...</span></div>
+                        <div class="loader-step" id="step2"><i class="fas fa-circle"></i><span>Analyzing local trends with AI...</span></div>
+                        <div class="loader-step" id="step3"><i class="fas fa-circle"></i><span>Generating 20 content ideas...</span></div>
+                        <div class="loader-step" id="step4"><i class="fas fa-circle"></i><span>Crafting 10 viral hooks...</span></div>
+                        <div class="loader-step" id="step5"><i class="fas fa-circle"></i><span>Identifying 5 viral angles...</span></div>
+                        <div class="loader-step" id="step6"><i class="fas fa-circle"></i><span>Creating hashtag & audio strategy...</span></div>
+                        <div class="loader-step" id="step7"><i class="fas fa-circle"></i><span>Saving & emailing report...</span></div>
+                    </div>
+                </div>
+
+                <!-- ========================================
+                     RESULTS CONTAINER
+                     ======================================== -->
+                <div class="results-container" id="results">
+                    <!-- Header -->
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+                        <div>
+                            <h3 style="font-size: 18px; font-weight: 600;" id="resultTitle">Trend Report</h3>
+                            <p style="font-size: 13px; color: var(--fg-muted);" id="resultSubtitle"></p>
+                        </div>
+                        <button class="btn-outline" style="padding: 8px 18px; font-size: 13px;" onclick="resetForm()">
+                            <i class="fas fa-arrow-rotate-left"></i>
+                            New Search
+                        </button>
+                    </div>
+
+                    <!-- Viral Formula Section -->
+                    <div class="result-section" id="formulaSection">
+                        <h3><i class="fas fa-fire" style="color: var(--accent);"></i>Your Viral Formula</h3>
+                        <div id="formulaText" style="font-size: 16px; color: var(--fg); line-height: 1.7; font-weight: 500;"></div>
+                    </div>
+
+                    <!-- Content Ideas Section -->
+                    <div class="result-section" id="ideasSection">
+                        <h3><i class="fas fa-lightbulb" style="color: var(--accent);"></i>Content Ideas <span class="count" id="ideasCount">20</span></h3>
+                        <div id="ideasList"></div>
+                    </div>
+
+                    <!-- Hooks Section -->
+                    <div class="result-section" id="hooksSection">
+                        <h3><i class="fas fa-anchor" style="color: var(--accent);"></i>Scroll-Stopping Hooks <span class="count" id="hooksCount">10</span></h3>
+                        <div id="hooksList"></div>
+                    </div>
+
+                    <!-- Viral Angles Section -->
+                    <div class="result-section" id="anglesSection">
+                        <h3><i class="fas fa-bolt" style="color: var(--accent);"></i>Viral Angles <span class="count" id="anglesCount">5</span></h3>
+                        <div id="anglesList"></div>
+                    </div>
+
+                    <!-- Hashtags Section -->
+                    <div class="result-section" id="hashtagsSection">
+                        <h3><i class="fas fa-hashtag" style="color: var(--accent);"></i>Hashtag Strategy</h3>
+                        <div id="hashtagsList"></div>
+                    </div>
+
+                    <!-- Audio Suggestions Section -->
+                    <div class="result-section" id="audioSection">
+                        <h3><i class="fas fa-music" style="color: var(--accent);"></i>Trending Audio Suggestions</h3>
+                        <div id="audioList"></div>
+                    </div>
+
+                    <!-- Posting Schedule Section -->
+                    <div class="result-section" id="scheduleSection">
+                        <h3><i class="fas fa-clock" style="color: var(--accent);"></i>Posting Schedule</h3>
+                        <div id="scheduleList"></div>
+                    </div>
+
+                    <!-- Success Message -->
+                    <div style="margin-top: 20px; padding: 16px 20px; background: var(--accent-soft); border-radius: 10px; display: flex; align-items: flex-start; gap: 12px;">
+                        <i class="fas fa-check-circle" style="color: var(--success); margin-top: 2px;"></i>
+                        <p style="font-size: 13px; color: var(--fg-muted); line-height: 1.6;">
+                            Report generated! Saved to Google Sheets and emailed to you.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         CTA SECTION
+         ======================================== -->
+    <section style="padding: 100px 24px; text-align: center;">
+        <div class="reveal" style="max-width: 600px; margin: 0 auto;">
+            <h2 style="font-size: 36px; font-weight: 700; letter-spacing: -1px; margin-bottom: 16px;">Ready to Grow Faster?</h2>
+            <p style="color: var(--fg-muted); font-size: 16px; line-height: 1.7; margin-bottom: 32px;">
+                Stop guessing what to post. Let AI do the research, find the trends, and hand you a content plan that works.
+            </p>
+            <button class="btn-primary" style="font-size: 16px; padding: 16px 40px;" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">
+                <i class="fas fa-rocket"></i>
+                Try Trend Agent Now
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================
+         FOOTER
+         ======================================== -->
+    <footer style="border-top: 1px solid var(--border); padding: 40px 24px;">
+        <div style="max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 24px; height: 24px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-rocket" style="color: #000; font-size: 10px;"></i>
+                </div>
+                <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14px; color: var(--fg-muted);">GrowPilot AI</span>
+            </div>
+            <p style="font-size: 13px; color: #3f3f46;">Built with n8n, OpenAI & Google Sheets. Powered by ambition.</p>
+        </div>
+    </footer>
+
+    <!-- ========================================
+         TOAST NOTIFICATION
+         ======================================== -->
+    <div class="toast" id="toast">
+        <i class="fas fa-circle-check"></i>
+        <span id="toastMsg">Message</span>
+    </div>
+
+    <!-- ========================================
+         JAVASCRIPT
+         ======================================== -->
+    <script>
+        // ========================================
+        // CONFIGURATION
+        // ========================================
+        const N8N_WEBHOOK_URL = 'https://varunpratapp.app.n8n.cloud/webhook/trend-research';
+
+        // ========================================
+        // UTILITY FUNCTIONS
+        // ========================================
+        function setNiche(niche) {
+            document.getElementById('nicheInput').value = niche;
+            document.getElementById('nicheInput').focus();
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const icon = toast.querySelector('i');
+            toastMsg.textContent = message;
+            toast.className = 'toast ' + type;
+            icon.className = type === 'success' ? 'fas fa-circle-check' : 'fas fa-circle-xmark';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // ========================================
+        // MAIN GENERATE FUNCTION
+        // ========================================
+        async function generateReport() {
+            const input = document.getElementById('nicheInput').value.trim();
+            const country = document.getElementById('countryInput').value;
+            const level = document.getElementById('levelInput').value;
+
+            // Validation
+            if (!input) {
+                showToast('Please enter your content niche.', 'error');
+                document.getElementById('nicheInput').focus();
+                return;
+            }
+            if (input.length < 3) {
+                showToast('Niche must be at least 3 characters.', 'error');
+                return;
+            }
+
+            // Disable button, show loader
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            document.getElementById('inputForm').style.display = 'none';
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('loader').classList.add('active');
+
+            // Loading animation
+            const steps = ['step1','step2','step3','step4','step5','step6','step7'];
+            let currentStep = 0;
+            const stepInterval = setInterval(() => {
+                if (currentStep < steps.length) {
+                    const el = document.getElementById(steps[currentStep]);
+                    el.classList.add('active');
+                    if (currentStep > 0) {
+                        document.getElementById(steps[currentStep-1]).classList.remove('active');
+                        document.getElementById(steps[currentStep-1]).classList.add('done');
+                        document.getElementById(steps[currentStep-1]).querySelector('i').className = 'fas fa-check';
+                    }
+                    currentStep++;
+                }
+            }, 800);
+
+            try {
+                // ========================================
+                // CALL N8N WEBHOOK
+                // ========================================
+                const response = await fetch(N8N_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        niche: input,
+                        country: country || 'Global',
+                        level: level || '1K-10K followers'
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+
+                const raw = await response.json();
+                const data = Array.isArray(raw) ? raw[0] : raw;
+
+                // Stop loading
+                clearInterval(stepInterval);
+                steps.forEach(s => {
+                    const el = document.getElementById(s);
+                    el.classList.remove('active');
+                    el.classList.add('done');
+                    el.querySelector('i').className = 'fas fa-check';
+                });
+                await new Promise(r => setTimeout(r, 500));
+
+                // ========================================
+                // RENDER RESULTS
+                // ========================================
+                document.getElementById('resultTitle').textContent = `Trend Report: ${data.niche || input}`;
+                document.getElementById('resultSubtitle').textContent = `${data.country || 'Global'} • ${data.level || 'All levels'} • ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+
+                // Viral Formula
+                document.getElementById('formulaText').textContent = data.viral_formula || '';
+
+                // Content Ideas
+                const ideasList = document.getElementById('ideasList');
+                ideasList.innerHTML = '';
+                document.getElementById('ideasCount').textContent = (data.ideas || []).length;
+                (data.ideas || []).forEach(idea => {
+                    const title = typeof idea === 'string' ? idea : (idea.title || 'Untitled');
+                    const format = idea.format ? `<span class="format-badge">${idea.format}</span>` : '';
+                    const why = idea.why_viral ? `<p class="why-viral">${idea.why_viral}</p>` : '';
+                    const div = document.createElement('div');
+                    div.className = 'idea-item';
+                    div.innerHTML = `<div style="margin-bottom: 2px;"><span>${title}</span>${format}</div>${why}`;
+                    ideasList.appendChild(div);
+                });
+
+                // Hooks
+                const hooksList = document.getElementById('hooksList');
+                hooksList.innerHTML = '';
+                document.getElementById('hooksCount').textContent = (data.hooks || []).length;
+                (data.hooks || []).forEach((hook, i) => {
+                    const div = document.createElement('div');
+                    div.className = 'hook-item';
+                    div.innerHTML = `<span class="hook-num">${String(i+1).padStart(2,'0')}</span><span>${hook}</span>`;
+                    hooksList.appendChild(div);
+                });
+
+                // Viral Angles
+                const anglesList = document.getElementById('anglesList');
+                anglesList.innerHTML = '';
+                document.getElementById('anglesCount').textContent = (data.angles || []).length;
+                (data.angles || []).forEach(angle => {
+                    const div = document.createElement('div');
+                    div.className = 'angle-card';
+                    div.innerHTML = `<div class="angle-text">${angle}</div>`;
+                    anglesList.appendChild(div);
+                });
+
+                // Hashtags
+                const hashtagsList = document.getElementById('hashtagsList');
+                hashtagsList.innerHTML = '';
+                if (data.hashtags) {
+                    const renderTagGroup = (label, tags) => {
+                        if (!tags || tags.length === 0) return '';
+                        let html = `<div class="hashtag-group"><p class="hashtag-group-label">${label}</p><div class="hashtag-tags">`;
+                        tags.forEach(tag => {
+                            const cleanTag = tag.replace(/^#/, '');
+                            html += `<span class="hashtag-tag" onclick="copyTag(this, '${cleanTag}')">#${cleanTag}</span>`;
+                        });
+                        html += '</div></div>';
+                        return html;
+                    };
+                    hashtagsList.innerHTML =
+                        renderTagGroup('Niche Tags', data.hashtags.niche_tags) +
+                        renderTagGroup('Reach Tags', data.hashtags.reach_tags) +
+                        renderTagGroup('Location Tags', data.hashtags.location_tags);
+                }
+
+                // Audio Suggestions
+                const audioList = document.getElementById('audioList');
+                audioList.innerHTML = '';
+                (data.audio_suggestions || []).forEach(audio => {
+                    const div = document.createElement('div');
+                    div.className = 'hook-item';
+                    div.innerHTML = `<span class="hook-num"><i class="fas fa-music" style="font-size: 11px;"></i></span><span>${audio}</span>`;
+                    audioList.appendChild(div);
+                });
+
+                // Posting Schedule
+                const scheduleList = document.getElementById('scheduleList');
+                scheduleList.innerHTML = '';
+                if (data.posting_schedule) {
+                    scheduleList.innerHTML = `
+                        <div class="schedule-grid">
+                            <div class="schedule-box">
+                                <p class="schedule-box-label">Best Days</p>
+                                <p class="schedule-box-value">${data.posting_schedule.best_days}</p>
+                            </div>
+                            <div class="schedule-box">
+                                <p class="schedule-box-label">Best Times</p>
+                                <p class="schedule-box-value">${data.posting_schedule.best_times}</p>
+                            </div>
+                        </div>
+                        <p class="schedule-note">${data.posting_schedule.timezone_note}</p>
+                    `;
+                }
+
+                // Show results
+                document.getElementById('loader').classList.remove('active');
+                document.getElementById('results').classList.add('active');
+                showToast('Viral strategy generated successfully!', 'success');
+
+            } catch (error) {
+                clearInterval(stepInterval);
+                console.error('Error:', error);
+                showToast('Something went wrong. Please try again.', 'error');
+                resetForm();
+            }
+        }
+
+        // ========================================
+        // COPY TAG FUNCTION
+        // ========================================
+        function copyTag(el, tag) {
+            navigator.clipboard.writeText('#' + tag).then(() => {
+                el.classList.add('copied');
+                el.textContent = 'Copied!';
+                setTimeout(() => {
+                    el.classList.remove('copied');
+                    el.textContent = '#' + tag;
+                }, 1500);
+            });
+        }
+
+        // ========================================
+        // RESET FORM
+        // ========================================
+        function resetForm() {
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('loader').classList.remove('active');
+            document.getElementById('inputForm').style.display = 'block';
+            document.getElementById('nicheInput').value = '';
+            document.getElementById('countryInput').value = '';
+            document.getElementById('levelInput').value = '';
+            document.getElementById('generateBtn').disabled = false;
+            document.getElementById('nicheInput').focus();
+
+            const steps = ['step1','step2','step3','step4','step5','step6','step7'];
+            steps.forEach(s => {
+                const el = document.getElementById(s);
+                el.classList.remove('active', 'done');
+                el.querySelector('i').className = 'fas fa-circle';
+            });
+        }
+
+        // ========================================
+        // EVENT LISTENERS
+        // ========================================
+        document.getElementById('nicheInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') generateReport();
+        });
+
+        // ========================================
+        // SCROLL REVEAL ANIMATION
+        // ========================================
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // ========================================
+        // NAV SCROLL EFFECT
+        // ========================================
+        window.addEventListener('scroll', () => {
+            document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 20);
+        });
+
+        // ========================================
+        // STAT COUNTER ANIMATION
+        // ========================================
+        const statObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = parseFloat(el.dataset.count);
+                    const suffix = el.dataset.suffix || '';
+                    const isFloat = target % 1 !== 0;
+                    const duration = 2000;
+                    const startTime = performance.now();
+
+                    function animate(currentTime) {
+                        const elapsed = currentTime - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        const current = target * eased;
+
+                        if (isFloat) {
+                            el.textContent = current.toFixed(1) + suffix;
+                        } else {
+                            el.textContent = Math.floor(current).toLocaleString() + (suffix || '+');
+                        }
+
+                        if (progress < 1) requestAnimationFrame(animate);
+                    }
+
+                    requestAnimationFrame(animate);
+                    statObserver.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+        document.querySelectorAll('.stat-value').forEach(el => statObserver.observe(el));
+    </script>
+</body>
+</html>
